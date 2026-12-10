@@ -68,6 +68,7 @@ define('ESTADO_DE_CONTENIDO_EMPRESAS', [
   'empresas_reutilizadoras-programado',
   'empresas_reutilizadoras-descartado',
   'empresas_reutilizadoras-despublicado',
+  'empresas_reutilizadoras-validado'
 ]);
 
 /**

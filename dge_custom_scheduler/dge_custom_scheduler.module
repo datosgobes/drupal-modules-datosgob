@@ -34,8 +34,12 @@ const CONTENT_WITH_SCHEDULE = [
     'faq',
     'noticia',
     'page',
-    'blog',
-    'sectores'
+    'blog',    
+    'sectores',
+    'guia_informe',
+    'ejercicio_de_datos',
+    'video',
+    'infografia'
   ];
 
 

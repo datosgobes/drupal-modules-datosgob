@@ -21,8 +21,50 @@
 use Drupal\Core\Url;
 use Drupal\taxonomy\Entity\Term;
 
-function dge_more_view_custom_url_block_preprocess_views_view(&$variables) {
+function _dge_more_view_get_first_bundle($view) {
+
+  if (empty($view->result)) {
+    return NULL;
+  }
+
+  $row = reset($view->result);
+
+  if (empty($row->_object)) {
+    return NULL;
+  }
+
+  $entity = $row->_object->getValue();
+
+  return $entity ? $entity->bundle() : NULL;
+}
+
+function _dge_more_view_append_term($view, $base_path) {
+
+  $argumento = $view->args[0] ?? NULL;
+
+  if (!$argumento || !is_numeric($argumento)) {
+    return '/' . $base_path;
+  }
+
+  $term = Term::load($argumento);
+
+  if (!$term) {
+    return '/' . $base_path;
+  }
+
+  $slug = \Drupal::service('pathauto.alias_cleaner')
+    ->cleanString($term->label());
+
+  return '/' . $base_path . '/' . $slug . '-' . $argumento;
+}
+
+
+/**
+ * Implements hook_preprocess_views_view().
+ */
+function dge_more_view_custom_url_block_preprocess_views_view(array &$variables) {
   $view = $variables['view'];
+
   $config_views = [
     'noticias_o_eventos' => [
       'display' => 'block_1',
@@ -30,27 +72,99 @@ function dge_more_view_custom_url_block_preprocess_views_view(&$variables) {
     ],
     'conocimiento_o_entrevistas' => [
       'display' => 'block_1',
-      'label' => t('Todas los recursos'),
+      'label' => t('Todos los recursos'),
+    ],
+    'conocimiento_o_entrevistas_home_sectores' => [
+      'display' => 'block_1',
+      'label' => t('Todos los recursos'),
+    ],
+    'blog' => [
+      'display' => 'block_1',
+      'label' => t('Todos los blogs'),
     ],
   ];
 
-  if (isset($config_views[$view->id()]) && $view->current_display === $config_views[$view->id()]['display']) {
-    $conf = $config_views[$view->id()];
-    $variables['etiqueta_label'] = $conf['label'];
+  if (
+    !isset($config_views[$view->id()]) ||
+    $view->current_display !== $config_views[$view->id()]['display']
+  ) {
+    return;
+  }
 
-    if (isset($variables['more']['#url']) && $variables['more']['#url'] instanceof Url) {
-      $url_obj = $variables['more']['#url'];
+  $variables['etiqueta_label'] = $config_views[$view->id()]['label'];
 
-      $argumento = $view->args[0] ?? NULL;
-      if ($argumento && is_numeric($argumento)) {
-        $term = Term::load($argumento);
-        if ($term) {
-          $nombre = $term->label();
-          $slug = \Drupal::service('pathauto.alias_cleaner')->cleanString($nombre);
-          $custom_url= $url_obj->toString().'/'.$slug.'-'.$argumento;
-          $variables['more']['#url'] =  Url::fromUserInput($custom_url);
-        }
+  if (
+    !isset($variables['more']['#url']) ||
+    !$variables['more']['#url'] instanceof Url
+  ) {
+    return;
+  }
+
+  switch ($view->id()) {
+
+    case 'conocimiento_o_entrevistas':
+
+      $bundle = _dge_more_view_get_first_bundle($view);
+
+      if (!$bundle) {
+        return;
       }
-    }
+
+      $paths = [
+        'video' => 'videos/sector',
+        'entrevista' => 'entrevistas/sector',
+        'documentacion' => 'materiales-formativos/sector',
+        'infografia' => 'infografias/sector',
+        'ejercicio_de_datos' => 'ejercicios-de-datos/sector',
+        'guia_informe' => 'guias-e-informes/sector'
+      ];
+
+      if (!isset($paths[$bundle])) {
+        return;
+      }
+
+      $variables['more']['#url'] = Url::fromUserInput(
+        _dge_more_view_append_term($view, $paths[$bundle])
+      );
+
+      break;
+
+    case 'conocimiento_o_entrevistas_home_sectores':
+
+      $bundle = _dge_more_view_get_first_bundle($view);
+
+      if (!$bundle) {
+        return;
+      }
+
+      $paths = [
+        'video' => 'videos',
+        'entrevista' => 'entrevistas',
+        'documentacion' => 'materiales-formativos',
+        'infografia' => 'infografias',
+        'ejercicio_de_datos' => 'ejercicios-de-datos',
+        'guia_informe' => 'guias-e-informes'
+      ];
+
+      if (!isset($paths[$bundle])) {
+        return;
+      }
+
+      $variables['more']['#url'] = Url::fromUserInput('/' . $paths[$bundle]);
+
+      break;
+
+    default:
+
+      $url = $variables['more']['#url'];
+
+      $variables['more']['#url'] = Url::fromUserInput(
+        _dge_more_view_append_term(
+          $view,
+          $url->getInternalPath()
+        )
+      );
+
+      break;
   }
 }

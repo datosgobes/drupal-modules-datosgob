@@ -1,0 +1,5 @@
+dge_metatag_node_add.settings:
+  title: 'DGE Metatag settings'
+  base_route_name: dge_metatag_node_add.settings
+  names:
+    - dge_metatag_node_add.settings

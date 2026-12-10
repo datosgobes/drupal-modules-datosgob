@@ -164,10 +164,13 @@ class DgeSectoresBlock extends BlockBase {
             if (isset($response['success']) && $response['success']) {
               $num_packages_withoutFormat= $response['result']['count'];
               $num_packages = number_format($num_packages_withoutFormat, 0, ',', '.'); 
-              \Drupal::logger('dge_ckan_blocks')->debug('Consulta exitosa a CKAN. Número de paquetes: @num_packages', ['@num_packages' => $num_packages]);
-              \Drupal::logger('dge_ckan_blocks')->debug('Consulta exitosa a CKAN. Respuesta: @response', ['@response' => print_r($response, TRUE)]);
+              \Drupal::logger('dge_ckan_blocks')
+              ->debug('Consulta exitosa a CKAN. Número de paquetes: @num_packages', ['@num_packages' => $num_packages]);
+              \Drupal::logger('dge_ckan_blocks')
+              ->debug('Consulta exitosa a CKAN. Respuesta: @response', ['@response' => print_r($response, TRUE)]);
             } else {
-              \Drupal::logger('dge_ckan_blocks')->error('Error en la consulta a CKAN: @response', ['@response' => print_r($response, TRUE)]);
+              \Drupal::logger('dge_ckan_blocks')
+              ->error('Error en la consulta a CKAN: @response', ['@response' => print_r($response, TRUE)]);
             }
           }
         }

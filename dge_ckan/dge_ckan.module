@@ -165,111 +165,91 @@ function dge_ckan_is_user_submitted_valid($account)
 }
 
 /**
+ * Implements hook_form_FORM_ID_alter().
+ */
+function dge_ckan_form_taxonomy_term_organizaciones_form_alter(&$form, \Drupal\Core\Form\FormStateInterface $form_state, $form_id) {
+  // Solo añadimos el validador si es el formulario de nuestra taxonomía
+  $form['#validate'][] = 'dge_ckan_taxonomy_term_organization_validate';
+}
+
+function dge_ckan_taxonomy_term_organization_validate($form, \Drupal\Core\Form\FormStateInterface $form_state) {
+  
+  /** @var \Drupal\taxonomy\TermInterface $term */
+  $term = $form_state->getFormObject()->getEntity();
+  $ckan = dge_ckan_init_class();
+  
+  
+  $label = $form_state->getValue('name')[0]['value'];
+
+  
+  if ($term->isNew()) {
+    $operation = 'create';
+    $response = $ckan->request(
+      'organization_create',
+      dge_ckan_string_convert($label),
+      $label,
+      dge_ckan_organization_generate_extras_values($term)
+    );
+  } else {
+    $ckan_id = dge_ckan_get_id_from_term($term);
+    if (!$ckan_id) {
+      $form_state->setErrorByName('name', t('CKAN ID does not exist. Organization cannot be updated.'));
+      return;
+    }
+    $operation = 'update';
+    $response = $ckan->request(
+      'organization_patch',
+      [
+        'id' => $ckan_id,
+        'name' => dge_ckan_string_convert($label),
+        'title' => $label,
+        'extras' => dge_ckan_organization_generate_extras_values($term)
+      ]
+    );
+  }
+
+  
+  if (!$response['success']) {
+    $error_msg = dge_ckan_get_error_ckan_response($response) ?: t('Unknown error in CKAN.');
+    \Drupal::logger('dge_ckan')->error($error_msg);
+    $form_state->setErrorByName('name', t('CKAN Error: @error', ['@error' => $error_msg]));
+  } 
+  else {
+
+    $ckan_id = dge_ckan_get_id_from_response($response);
+    
+    if ($ckan_id) {
+      
+      $term->set('field_ckan_organization_id', $ckan_id);
+      $term->set('field_ckan_organization_name', dge_ckan_string_convert($label));
+
+      
+      $form_state->setValue('field_ckan_organization_id', [['value' => $ckan_id]]);
+      $form_state->setValue('field_ckan_organization_name', [['value' => dge_ckan_string_convert($label)]]);
+      
+      
+      if ($term->hasField('field_reference_id')) {
+        $ref_id = $term->get('field_reference_id')->value;
+        if (empty($ref_id)) {
+          $new_ref_id = dge_ckan_organization_generate_reference_id();
+          $term->set('field_reference_id', $new_ref_id);
+          $form_state->setValue('field_reference_id', [['value' => $new_ref_id]]);
+        }
+      }
+      
+      \Drupal::messenger()->addStatus(t('Organization synchronized with CKAN successfully.'));
+    }
+  }
+}
+
+/**
  * Implements hook_taxonomy_term_presave().
  * @param $term
  */
 function dge_ckan_taxonomy_term_presave($term)
 {
-
-
   if ($term->bundle() == ORGANIZATION_VOCABULARY) {
-    $ckan = dge_ckan_init_class();
-    if (empty($term->id())) {
-      $operation = 'create';
-      $response = $ckan->request(
-        'organization_create',
-        dge_ckan_string_convert($term->label()),
-        $term->label(),
-        dge_ckan_organization_generate_extras_values($term)
-      );
-    }
-    elseif ($ckan_id = dge_ckan_get_id_from_term($term)) {
-      $operation = 'update';
-      $response = $ckan->request(
-        'organization_patch',
-        array(
-          'id' => $ckan_id,
-          'name' => dge_ckan_string_convert($term->label()),
-          'title' => $term->label(),
-          'extras' => dge_ckan_organization_generate_extras_values($term)
-        )
-      );
-    }
-    else {
-      dge_ckan_error_exit(
-        'taxonomy/term/' . $term->id() . '/edit',
-        t(
-          'CKAN ID does not exist in !name organization. Organization is not updated.',
-          array('!name' => $term->label())
-        ),
-        'dge_ckan_taxonomy_term_presave CKAN ID value not exists'
-      );
-      return;
-    }
-    if (isset($term->field_reference_id)) {
-      if (!dge_ckan_organization_valid_reference_id($term)) {
-        dge_ckan_error_exit(
-          'admin/structure/taxonomy/organizaciones',
-          t(
-            '!name contains an invalid Reference id, empty the field or set a free id',
-            array('!name' => $term->label())
-          ),
-          'dge_ckan_taxonomy_term_presave invalid Reference ID'
-        );
-        return;
-      } elseif (empty($term->field_reference_id->value)) {
-        $term->field_reference_id->value = dge_ckan_organization_generate_reference_id();
-      }
-    }
-
-    if ($response['success']) {
-      if ($ckan_id = dge_ckan_get_id_from_response($response)) {
-        if (!is_null(FieldStorageConfig::loadByName(TAXONOMY_TERM, CKAN_ORGANIZATION_FIELD, 'organizaciones'))) {
-          $term->field_ckan_organization_id->value = $ckan_id;
-          $term->field_ckan_organization_name->value = dge_ckan_string_convert($term->label());
-          if ($operation == 'create') {
-            \Drupal::logger('dge_ckan')->info('Organization created in CKAN and associated in Drupal');            
-          } else {
-            \Drupal::logger('dge_ckan')->info('Organization updated in CKAN and Drupal');            
-          }
-          dge_ckan_debug(
-            'dge_ckan_taxonomy_term_presave success: ' . $operation . ' in CKAN and CKAN ID associated in drupal (debug term)',
-            $term->label()
-          );
-        }
-        else {
-          dge_ckan_error_exit(
-            'admin/structure/taxonomy/organizaciones',
-            t(
-              '!name organization has not been associated in Drupal: CKAN ID field not exists',
-              array('!name' => $term->label())
-            ),
-            'dge_ckan_taxonomy_term_presave after response CKAN ID field not exists'
-          );
-          return;
-        }
-      }
-      else {
-        if ($error_ckan = dge_ckan_get_error_ckan_response($response))
-          \Drupal::logger('dge_ckan')->error($error_ckan);                
-        dge_ckan_error_exit(
-          'admin/structure/taxonomy/organizaciones',
-          t('Organization has not been created/updated or CKAN or Drupal'),
-          'dge_ckan_taxonomy_term_presave after response CKAN ID not exists'
-        );
-        return;
-      }
-    }
-    else {
-      if ($error_ckan = dge_ckan_get_error_ckan_response($response))
-        \Drupal::logger('dge_ckan')->error($error_ckan);  
-      dge_ckan_error_exit(
-        'admin/structure/taxonomy/organizaciones',
-        t('Organization has not been created/updated or CKAN or Drupal'),
-        'dge_ckan_taxonomy_term_presave CKAN response error'
-      );
-      return;
-    }
+    // el validador ya hizo todo el trabajo.
   }
 }
 

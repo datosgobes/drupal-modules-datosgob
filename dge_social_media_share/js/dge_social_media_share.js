@@ -20,19 +20,20 @@
 (function (Drupal) {
      Drupal.behaviors.copyToClipboard = {
       attach: function (context, settings) {
-        var copyToClipboard = function (url) {
+        const copyToClipboard = function (url) {
           navigator.clipboard.writeText(url).then(function() {
+            console.log('¡Enlace copiado correctamente!');
           }).catch(function(err) {
             console.error('Error al copiar al portapapeles: ', err);
           });
         };
     
-        var linkElements = document.querySelectorAll('.copy-to-clipboard');
+        const linkElements = document.querySelectorAll('.copy-to-clipboard');
         linkElements.forEach(function(linkElement) {
           linkElement.addEventListener('click', function(event) {
             event.preventDefault();
     
-            var link = event.currentTarget.getAttribute('href'); 
+            const link = event.currentTarget.getAttribute('href'); 
             copyToClipboard(link);
             showCopyNotification(linkElement);
           });

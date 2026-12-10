@@ -48,12 +48,17 @@ class CkanService {
 
                 $taxonomy_term = $this->getTermByCkanOrganizationId($publisher_id);
 
+                $title = $this->getTranslatedField($result['title_translated'] ?? '')['value'] ?? ($result['title'] ?? '');
+                $description = $this->getTranslatedField($result['description'] ?? '')['value'] ?? '';
+                $publisher_label = $taxonomy_term ? $taxonomy_term->label() : ($result['organization']['title'] ?? '');
+
+
                 $packages[$result['id']] = [
                 'date' => $date,
-                'title' => $this->getTranslatedField($result['title_translated'])['value'],
-                'publisher' => $taxonomy_term->label(),
-                'organization' => $result['organization']['title'],
-                'description' => $this->getTranslatedField($result['description'])['value'],
+                'title' =>  $title,
+                'publisher' => $publisher_label,
+                'organization' => $result['organization']['title'] ?? '',
+                'description' => $description,
                 'url' => $this->getCkanUrl($result['name']),
                 'formats' => $this->getResourceFormats($result),
                 ];

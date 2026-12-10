@@ -1,0 +1,6 @@
+dge_metatag_node_add.settings:
+  title: 'DGE Metatag Forms Node Add'
+  description: 'Configuración de metatags para formularios node.add'
+  parent: dge_basic_settings.admin
+  route_name: dge_metatag_node_add.settings
+  weight: 100

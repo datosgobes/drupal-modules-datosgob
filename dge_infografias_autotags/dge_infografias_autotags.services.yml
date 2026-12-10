@@ -1,0 +1,3 @@
+services:
+  dge_infografias_autotags.tag_resolver:
+    class: Drupal\dge_infografias_autotags\Service\InfografiasTagResolver
