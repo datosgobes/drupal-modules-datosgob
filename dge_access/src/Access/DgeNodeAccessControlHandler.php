@@ -29,7 +29,8 @@ use Drupal\Core\Database\Database;
 
 /**
  * This class controls the node access based on user roles and organizations. 
- * It's designed to manage who can view specific content (nodes) depending on whether they belong to the same organization as the author of the content.
+ * It's designed to manage who can view specific content (nodes) depending on whether they belong to the same organization 
+ * as the author of the content.
  *
  */
 class DgeNodeAccessControlHandler implements NodeAccessControlHandlerInterface {

@@ -72,7 +72,9 @@ class ExportController extends ControllerBase {
                     
                     return $response;
                 } catch (\Exception $e) {
-                    \Drupal::logger('dge_dashboard_querys')->error('No se pudo obtener el archivo para los días @fecha1 ni @fecha2', ['@fecha1' => $current_date, '@fecha2' => $previous_date]);
+                    \Drupal::logger('dge_dashboard_querys')
+		    ->error('No se pudo obtener el archivo para los días @fecha1 ni @fecha2',
+		    ['@fecha1' => $current_date, '@fecha2' => $previous_date]);
                     return [];
                 }
             } else {

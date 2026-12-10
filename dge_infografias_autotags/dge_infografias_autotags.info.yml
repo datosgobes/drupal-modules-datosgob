@@ -1,0 +1,8 @@
+name: DGE Infografias Auto Tags
+type: module
+description: Rellena automáticamente field_etiquetas desde la taxonomía seleccionada.
+package: DGE
+core_version_requirement: ^10 || ^11
+dependencies:
+  - drupal:node
+  - drupal:taxonomy

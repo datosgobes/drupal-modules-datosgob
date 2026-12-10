@@ -1,0 +1,7 @@
+name: DGE Metatag Forms
+type: module
+description: DGE Metatags configurables para formularios node.add
+core_version_requirement: ^10
+package: DGE
+dependencies:
+  - metatag:metatag

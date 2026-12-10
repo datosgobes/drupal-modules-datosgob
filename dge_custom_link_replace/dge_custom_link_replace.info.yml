@@ -1,0 +1,5 @@
+name: DGE Custom Link Replace
+type: module
+description: "DGE Custom module for handling options replace in type image"
+package: "DGE"
+core_version_requirement: ^10

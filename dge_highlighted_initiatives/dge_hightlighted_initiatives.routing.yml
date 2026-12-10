@@ -1,0 +1,8 @@
+dge_hightlighted_initiatives.routing.check:
+  path: "/api/hightlighted-initiatives/check"
+  defaults:
+    _title: "DGE Check url Hightlighted Initiatives"
+    _controller: '\Drupal\dge_hightlighted_initiatives\Controller\HightlightedInitiativesController::checkUrl'
+  methods: ['POST']
+  requirements:
+    _permission: "access content"

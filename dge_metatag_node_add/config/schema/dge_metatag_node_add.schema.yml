@@ -1,0 +1,55 @@
+dge_metatag_node_add.settings:
+  type: config_object
+  label: 'DGE Metatag settings'
+  mapping:
+
+    empresa_reutilizadora:
+      type: mapping
+      label: 'Empresa reutilizadora'
+      mapping:
+
+        description:
+          type: text
+          label: 'Description'
+
+        og_title:
+          type: text
+          label: 'OG Title'
+
+        og_description:
+          type: text
+          label: 'OG Description'
+
+    aplicacion:
+      type: mapping
+      label: 'Aplicación'
+      mapping:
+
+        description:
+          type: text
+          label: 'Description'
+
+        og_title:
+          type: text
+          label: 'OG Title'
+
+        og_description:
+          type: text
+          label: 'OG Description' 
+
+    iniciativa:
+      type: mapping
+      label: 'Iniciativa'
+      mapping:
+
+        description:
+          type: text
+          label: 'Description'
+
+        og_title:
+          type: text
+          label: 'OG Title'
+
+        og_description:
+          type: text
+          label: 'OG Description'   

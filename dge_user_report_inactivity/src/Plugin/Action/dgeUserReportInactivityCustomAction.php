@@ -53,7 +53,7 @@ class DgeUserReportInactivityCustomAction extends ViewsBulkOperationsActionBase 
   * 
   * {@inheritdoc}
   */
-  public function submitConfigurationForm(array &$form, FormStateInterface $form_state) {
+  public function submitConfigurationForm(array &$form, FormStateInterface $form_state): void {
       $this->configuration['new_tags'] = $form_state->getValue('new_tags');
   }
 

@@ -1,0 +1,7 @@
+dge_metatag_node_add.settings:
+  path: '/admin/config/dge/dge-metatag-forms'
+  defaults:
+    _form: '\Drupal\dge_metatag_node_add\Form\MetatagFormsSettingsForm'
+    _title: 'GMV Metatag Node Add'
+  requirements:
+    _permission: 'administer site configuration'

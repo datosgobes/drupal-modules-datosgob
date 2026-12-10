@@ -1,0 +1,5 @@
+name: DGE Highlighted Initiatives
+description: "Manage Highlighted Initiatives defined in taxonomy (Alternativas Destacadas)"
+type: module
+core_version_requirement: ^10
+package: "DGE"
